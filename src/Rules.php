@@ -51,22 +51,21 @@ final class Rules
     }
 
     /**
-     * Callback may send TerminalId and/or MID (docs list both as terminal number).
+     * Read TerminalId from the callback only.
+     *
+     * MID is intentionally ignored: SEP may echo a Merchant ID there, which must
+     * never be compared to Config::terminalId() (TerminalId ≠ MID).
      *
      * @param array<string, mixed> $params
      */
     public static function callbackTerminalId(array $params): string
     {
-        $terminalId = trim((string) ($params['TerminalId'] ?? ''));
-        if ($terminalId !== '') {
-            return $terminalId;
-        }
-
-        return trim((string) ($params['MID'] ?? ''));
+        return trim((string) ($params['TerminalId'] ?? ''));
     }
 
     /**
-     * True when callback terminal (TerminalId or MID) is empty or equals configured TerminalId.
+     * True when callback TerminalId is empty or equals the configured TerminalId.
+     * Missing TerminalId is tolerated; MID alone never fails or authenticates.
      *
      * @param array<string, mixed> $params
      */
@@ -82,6 +81,7 @@ final class Rules
 
     /**
      * Only follow Neo-PG / OnlinePG hosts under SEP / Shaparak HTTPS domains.
+     * Rejects userinfo (https://user:pass@host/...) which filter_var still accepts.
      */
     public static function isAllowedIpgUrl(string $url): bool
     {
@@ -91,6 +91,9 @@ final class Rules
         }
         $parts = parse_url($url);
         if (! is_array($parts)) {
+            return false;
+        }
+        if (isset($parts['user']) || isset($parts['pass'])) {
             return false;
         }
         $scheme = strtolower((string) ($parts['scheme'] ?? ''));

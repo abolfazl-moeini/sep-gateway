@@ -2,7 +2,8 @@
     "name": "wpdev/sep-gateway",
     "description": "Framework-agnostic SEP (Saman Bank) OnlinePG client with optional PSR-18 transport injection",
     "type": "library",
-    "license": "proprietary",
+    "version": "0.1.0",
+    "license": "MIT",
     "require": {
         "php": ">=7.4",
         "ext-json": "*",

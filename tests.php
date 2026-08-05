@@ -152,15 +152,17 @@ ok(! Rules::resNumMatchesOrder('420', 42), 'Prefix-like ResNum fails');
 ok(Rules::callbackAmountMatches([], AMOUNT), 'Missing callback Amount is tolerated');
 ok(! Rules::callbackAmountMatches(['Amount' => '1'], AMOUNT), 'Callback Amount mismatch fails');
 same(TERMINAL, Rules::callbackTerminalId(['TerminalId' => TERMINAL, 'MID' => '9999']), 'TerminalId preferred over MID');
-same(TERMINAL, Rules::callbackTerminalId(['MID' => TERMINAL]), 'MID used when TerminalId absent');
-ok(Rules::callbackTerminalMatches(['MID' => TERMINAL], TERMINAL), 'MID matches configured terminal');
-ok(! Rules::callbackTerminalMatches(['MID' => '9999'], TERMINAL), 'MID mismatch fails');
+same('', Rules::callbackTerminalId(['MID' => TERMINAL]), 'MID alone is not treated as TerminalId');
+ok(Rules::callbackTerminalMatches(['MID' => TERMINAL], TERMINAL), 'MID-only callback is tolerated (TerminalId empty)');
+ok(Rules::callbackTerminalMatches(['MID' => '9999'], TERMINAL), 'Merchant MID never fails TerminalId match');
 ok(Rules::callbackTerminalMatches([], TERMINAL), 'Missing terminal on callback is tolerated');
+ok(! Rules::callbackTerminalMatches(['TerminalId' => '9999'], TERMINAL), 'Wrong TerminalId fails');
 ok(Rules::isAllowedIpgUrl('https://sep.shaparak.ir/OnlinePG/OnlinePG'), 'Classic host allowed');
 ok(Rules::isAllowedIpgUrl('https://neo-pg.sep.ir/transaction/init'), 'Neo-PG host allowed');
 ok(! Rules::isAllowedIpgUrl('http://sep.shaparak.ir/OnlinePG/OnlinePG'), 'Plain HTTP rejected');
 ok(! Rules::isAllowedIpgUrl('https://evil.example/phish'), 'Unknown host rejected');
 ok(! Rules::isAllowedIpgUrl('https://sep.ir.evil.example/x'), 'Suffix-spoofing host rejected');
+ok(! Rules::isAllowedIpgUrl('https://user:pass@sep.shaparak.ir/OnlinePG/OnlinePG'), 'Userinfo in IPG URL rejected');
 ok(! Rules::verifiedAmountMatches(['ResultCode' => -2], AMOUNT), 'Negative ResultCode fails');
 ok(Rules::verifiedAmountMatches(verify_body([], 2), AMOUNT), 'ResultCode 2 with matching amount passes');
 ok(! Rules::verifiedAmountMatches(['ResultCode' => 0, 'TransactionDetail' => []], AMOUNT), 'Missing OrginalAmount fails');
@@ -418,7 +420,6 @@ $cases = [
     ['ResNum mismatch', callback_params(['ResNum' => '9999']), 'failed', 'ResNum mismatch'],
     ['Amount mismatch', callback_params(['Amount' => '1']), 'failed', 'Amount mismatch'],
     ['Terminal mismatch', callback_params(['TerminalId' => '9999']), 'failed', 'TerminalId mismatch'],
-    ['MID mismatch', callback_params(['TerminalId' => '', 'MID' => '9999']), 'failed', 'TerminalId mismatch'],
 ];
 foreach ($cases as [$label, $params, $expectedStatus, $needle]) {
     $http = new MockClient();
@@ -432,9 +433,10 @@ foreach ($cases as [$label, $params, $expectedStatus, $needle]) {
 
 $http = new MockClient();
 $http->enqueueJson(verify_body());
-$midOnly = callback_params(['TerminalId' => '', 'MID' => TERMINAL]);
+$midOnly = callback_params(['TerminalId' => '', 'MID' => '999888']);
 $result = gateway_with($http)->completePayment($midOnly, ORDER_ID, AMOUNT, $neverUsed);
-ok($result->success(), 'Callback MID-only terminal is accepted when it matches');
+ok($result->success(), 'Callback with merchant MID and empty TerminalId still verifies');
+same(true, $http->lastRequest() !== null, 'Verify is called when only MID is present');
 
 $http = new MockClient();
 $result = gateway_with($http)->completePayment(

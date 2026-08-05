@@ -119,13 +119,18 @@ src/
 ```bash
 composer install     # برای مسیر PSR-18 (nyholm/psr7)
 php tests.php        # مجموعه تست کامل
-php playground.php   # فهرست دستورهای نمایشی
+php playground_mock.php  # مثال‌ها و جریان‌های Mock/CLI
 ```
 
 بدون `composer install` هم کتابخانه با `CurlClient` کار می‌کند؛ autoloader داخلی جایگزین می‌شود.
+
+برای تست واقعی init → callback → verify، فایل `playground.php` را روی یک URL
+عمومی HTTPS قرار دهید و مقادیر ابتدای فایل را ویرایش کنید. این فایل فقط در
+مرورگر اجرا می‌شود، callbackهای واقعی `POST` و `GET` بانک را دریافت می‌کند و
+پس از اعتبارسنجی، VerifyTransaction واقعی می‌فرستد.
 
 ---
 
 ## مجوز
 
-Proprietary — استفاده طبق توافق پروژه.
+MIT — متن کامل مجوز در فایل `LICENSE` قرار دارد.
