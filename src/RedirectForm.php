@@ -1,10 +1,10 @@
 <?php
 declare(strict_types=1);
 
-namespace SepGateway;
+namespace WPDev\SepGateway;
 
-use SepGateway\Dto\TokenResult;
-use SepGateway\Exception\SepException;
+use WPDev\SepGateway\Dto\TokenResult;
+use WPDev\SepGateway\Exception\SepException;
 
 /**
  * Buyer redirect helpers for SEP OnlinePG / Neo-PG.

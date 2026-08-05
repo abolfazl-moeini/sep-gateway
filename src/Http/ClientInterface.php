@@ -1,10 +1,10 @@
 <?php
 declare(strict_types=1);
 
-namespace SepGateway\Http;
+namespace WPDev\SepGateway\Http;
 
 /**
- * Library HTTP transport used by SepGateway\Client (not PSR-18 itself).
+ * Library HTTP transport used by WPDev\SepGateway\Client (not PSR-18 itself).
  *
  * Built-ins:
  * - CurlClient — default zero-config transport (ext-curl)

@@ -1,5 +1,5 @@
 {
-    "name": "tavangary/sep-gateway",
+    "name": "wpdev/sep-gateway",
     "description": "Framework-agnostic SEP (Saman Bank) OnlinePG client with optional PSR-18 transport injection",
     "type": "library",
     "license": "proprietary",
@@ -15,13 +15,13 @@
     },
     "suggest": {
         "ext-curl": "Required only when using the default CurlClient transport",
-        "guzzlehttp/guzzle": "PSR-18 HTTP client for non-WordPress hosts (wrap with SepGateway\\Http\\Psr18Client)",
+        "guzzlehttp/guzzle": "PSR-18 HTTP client for non-WordPress hosts (wrap with WPDev\\SepGateway\\Http\\Psr18Client)",
         "nyholm/psr7": "Lightweight PSR-7 / PSR-17 implementation for Psr18Client request factories",
         "wp-oop/http-client": "PSR-18 adapter over WordPress wp_remote_request() (wrap with Psr18Client)"
     },
     "autoload": {
         "psr-4": {
-            "SepGateway\\": "src/"
+            "WPDev\\SepGateway\\": "src/"
         }
     },
     "config": {

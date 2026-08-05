@@ -1,9 +1,9 @@
 <?php
 declare(strict_types=1);
 
-namespace SepGateway;
+namespace WPDev\SepGateway;
 
-use SepGateway\Exception\SepException;
+use WPDev\SepGateway\Exception\SepException;
 
 /**
  * Immutable SEP terminal configuration.

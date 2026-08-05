@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace SepGateway\Http;
+namespace WPDev\SepGateway\Http;
 
 use JsonException;
 use Psr\Http\Client\ClientExceptionInterface;
@@ -10,11 +10,11 @@ use Psr\Http\Client\RequestExceptionInterface;
 use Psr\Http\Message\RequestFactoryInterface;
 use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\StreamFactoryInterface;
-use SepGateway\Exception\SepException;
+use WPDev\SepGateway\Exception\SepException;
 use Throwable;
 
 /**
- * Bridges a PSR-18 HTTP client (+ PSR-17 factories) into SepGateway\Http\ClientInterface.
+ * Bridges a PSR-18 HTTP client (+ PSR-17 factories) into WPDev\SepGateway\Http\ClientInterface.
  *
  * Host injects any PSR-18 stack, for example:
  * - Outside WordPress: GuzzleHttp\Client + Nyholm\Psr7\Factory\Psr17Factory

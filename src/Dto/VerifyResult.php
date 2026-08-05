@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace SepGateway\Dto;
+namespace WPDev\SepGateway\Dto;
 
 final class VerifyResult
 {

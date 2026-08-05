@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace SepGateway;
+namespace WPDev\SepGateway;
 
 /**
  * Normalize Iranian mobile numbers for SEP CellNumber (docs: 9120000000).

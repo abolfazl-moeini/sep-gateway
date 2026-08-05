@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace SepGateway;
+namespace WPDev\SepGateway;
 
 /**
  * Pure SEP OnlinePG validation helpers (no I/O, framework-agnostic).

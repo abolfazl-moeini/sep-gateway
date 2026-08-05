@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace SepGateway\Http;
+namespace WPDev\SepGateway\Http;
 
 final class Response
 {

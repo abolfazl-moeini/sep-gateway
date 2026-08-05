@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace SepGateway\Dto;
+namespace WPDev\SepGateway\Dto;
 
 /**
  * Outcome of a full callback → verify completion flow.

@@ -1,14 +1,14 @@
 <?php
 declare(strict_types=1);
 
-namespace SepGateway;
+namespace WPDev\SepGateway;
 
-use SepGateway\Dto\TokenResult;
-use SepGateway\Dto\VerifyResult;
-use SepGateway\Exception\SepException;
-use SepGateway\Http\ClientInterface;
-use SepGateway\Http\CurlClient;
-use SepGateway\Http\Response;
+use WPDev\SepGateway\Dto\TokenResult;
+use WPDev\SepGateway\Dto\VerifyResult;
+use WPDev\SepGateway\Exception\SepException;
+use WPDev\SepGateway\Http\ClientInterface;
+use WPDev\SepGateway\Http\CurlClient;
+use WPDev\SepGateway\Http\Response;
 
 /**
  * Low-level SEP OnlinePG API (token, verify, reverse).

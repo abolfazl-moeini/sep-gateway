@@ -1,10 +1,10 @@
 <?php
 declare(strict_types=1);
 
-namespace SepGateway\Http;
+namespace WPDev\SepGateway\Http;
 
 use JsonException;
-use SepGateway\Exception\SepException;
+use WPDev\SepGateway\Exception\SepException;
 
 /**
  * cURL-based JSON POST client (default transport; no PSR-18 / Guzzle / WP dependency).
@@ -21,7 +21,7 @@ final class CurlClient implements ClientInterface
         bool $verifySsl = true
     ): Response {
         if (! function_exists('curl_init')) {
-            throw new SepException('ext-curl is required for SepGateway\\Http\\CurlClient.', 'sep_curl_missing');
+            throw new SepException('ext-curl is required for WPDev\\SepGateway\\Http\\CurlClient.', 'sep_curl_missing');
         }
 
         try {

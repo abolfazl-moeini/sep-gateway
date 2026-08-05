@@ -17,17 +17,17 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/autoload.php';
 
-    use SepGateway\Amount;
-    use SepGateway\Config;
-    use SepGateway\Dto\TokenResult;
-    use SepGateway\Exception\SepException;
-    use SepGateway\Gateway;
-    use SepGateway\Http\MockClient;
-    use SepGateway\Http\Psr18Client;
-    use SepGateway\Http\Response;
-    use SepGateway\Phone;
-    use SepGateway\RedirectForm;
-    use SepGateway\Rules;
+    use WPDev\SepGateway\Amount;
+    use WPDev\SepGateway\Config;
+    use WPDev\SepGateway\Dto\TokenResult;
+    use WPDev\SepGateway\Exception\SepException;
+    use WPDev\SepGateway\Gateway;
+    use WPDev\SepGateway\Http\MockClient;
+    use WPDev\SepGateway\Http\Psr18Client;
+    use WPDev\SepGateway\Http\Response;
+    use WPDev\SepGateway\Phone;
+    use WPDev\SepGateway\RedirectForm;
+    use WPDev\SepGateway\Rules;
 
 // ---------------------------------------------------------------------------
 // Local config (override with environment variables when needed)
@@ -439,8 +439,8 @@ function demo_psr18(array $cfg): void
 $psr17 = new Nyholm\Psr7\Factory\Psr17Factory();
 // Prefer constructor defaults for timeout/TLS (PSR-18 has no per-request options).
 $guzzle = new GuzzleHttp\Client(['timeout' => 45, 'verify' => true]);
-$http = new SepGateway\Http\Psr18Client($guzzle, $psr17, $psr17);
-$gateway = new SepGateway\Gateway(new SepGateway\Config($terminalId), $http);
+$http = new WPDev\SepGateway\Http\Psr18Client($guzzle, $psr17, $psr17);
+$gateway = new WPDev\SepGateway\Gateway(new WPDev\SepGateway\Config($terminalId), $http);
 
 PHP;
     echo "\n--- Inside WordPress (PSR-18 over wp_remote_*) ---\n";
@@ -449,8 +449,8 @@ $psr17 = new Nyholm\Psr7\Factory\Psr17Factory();
 // Build/inject a PSR-18 client that wraps wp_remote_request() with your timeout/sslverify.
 $wp = new /* your */ WpPsr18Client(['timeout' => 45, 'sslverify' => true]);
 // Optional 4th arg maps Config timeout/verifySsl into host-specific request options.
-$http = new SepGateway\Http\Psr18Client($wp, $psr17, $psr17);
-$gateway = new SepGateway\Gateway(new SepGateway\Config($terminalId), $http);
+$http = new WPDev\SepGateway\Http\Psr18Client($wp, $psr17, $psr17);
+$gateway = new WPDev\SepGateway\Gateway(new WPDev\SepGateway\Config($terminalId), $http);
 
 PHP;
 }

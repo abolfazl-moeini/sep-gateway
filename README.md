@@ -20,7 +20,7 @@
 ## نصب
 
 ```bash
-composer require tavangary/sep-gateway
+composer require wpdev/sep-gateway
 ```
 
 برای توسعه / تست (فکتوری PSR-17):
@@ -34,9 +34,9 @@ composer require --dev nyholm/psr7
 ## استفادهٔ سریع
 
 ```php
-use SepGateway\Config;
-use SepGateway\Gateway;
-use SepGateway\RedirectForm;
+use WPDev\SepGateway\Config;
+use WPDev\SepGateway\Gateway;
+use WPDev\SepGateway\RedirectForm;
 
 $gateway = new Gateway(new Config('2015')); // فقط TerminalId عددی
 
@@ -67,7 +67,7 @@ if ($result->success()) {
 ### تزریق HTTP (Guzzle / وردپرس)
 
 ```php
-use SepGateway\Http\Psr18Client;
+use WPDev\SepGateway\Http\Psr18Client;
 
 // کلاینت PSR-18 خودتان + فکتوری PSR-17
 $http = new Psr18Client($psr18Client, $requestFactory, $streamFactory);

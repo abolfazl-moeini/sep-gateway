@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace SepGateway;
+namespace WPDev\SepGateway;
 
 /**
  * Convert store amounts to SEP Amount (integer IRR, no separators).

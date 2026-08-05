@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace SepGateway\Exception;
+namespace WPDev\SepGateway\Exception;
 
 use RuntimeException;
 

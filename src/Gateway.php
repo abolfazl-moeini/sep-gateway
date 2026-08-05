@@ -1,13 +1,13 @@
 <?php
 declare(strict_types=1);
 
-namespace SepGateway;
+namespace WPDev\SepGateway;
 
-use SepGateway\Dto\PaymentResult;
-use SepGateway\Dto\TokenResult;
-use SepGateway\Dto\VerifyResult;
-use SepGateway\Exception\SepException;
-use SepGateway\Http\ClientInterface;
+use WPDev\SepGateway\Dto\PaymentResult;
+use WPDev\SepGateway\Dto\TokenResult;
+use WPDev\SepGateway\Dto\VerifyResult;
+use WPDev\SepGateway\Exception\SepException;
+use WPDev\SepGateway\Http\ClientInterface;
 
 /**
  * High-level SEP payment flow (framework-agnostic).

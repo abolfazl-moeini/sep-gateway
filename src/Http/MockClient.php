@@ -1,9 +1,9 @@
 <?php
 declare(strict_types=1);
 
-namespace SepGateway\Http;
+namespace WPDev\SepGateway\Http;
 
-use SepGateway\Exception\SepException;
+use WPDev\SepGateway\Exception\SepException;
 
 /**
  * Deterministic HTTP client for playground / unit tests (no network).
