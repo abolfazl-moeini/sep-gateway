@@ -35,26 +35,37 @@ use Throwable;
  */
 final class Psr18Client implements ClientInterface
 {
+    private Psr18ClientInterface $client;
+    private RequestFactoryInterface $requestFactory;
+    private StreamFactoryInterface $streamFactory;
+
+    /** @var callable|null */
+    private $configureRequest;
+
     /**
      * @param callable(RequestInterface $request, int $timeoutSeconds, bool $verifySsl): RequestInterface|null $configureRequest
      */
     public function __construct(
-        private readonly Psr18ClientInterface $client,
-        private readonly RequestFactoryInterface $requestFactory,
-        private readonly StreamFactoryInterface $streamFactory,
-        private readonly mixed $configureRequest = null,
+        Psr18ClientInterface $client,
+        RequestFactoryInterface $requestFactory,
+        StreamFactoryInterface $streamFactory,
+        $configureRequest = null
     ) {
-        if ($this->configureRequest !== null && ! is_callable($this->configureRequest)) {
+        if ($configureRequest !== null && ! is_callable($configureRequest)) {
             throw new SepException(
                 'configureRequest must be callable or null.',
                 'sep_invalid_psr18_config'
             );
         }
+        $this->client = $client;
+        $this->requestFactory = $requestFactory;
+        $this->streamFactory = $streamFactory;
+        $this->configureRequest = $configureRequest;
     }
 
     public function postJson(
         string $url,
-        array|string $body,
+        $body,
         array $headers = [],
         int $timeoutSeconds = 45,
         bool $verifySsl = true
@@ -149,9 +160,9 @@ final class Psr18Client implements ClientInterface
     {
         $message = strtolower($message);
 
-        return str_contains($message, 'timed out')
-            || str_contains($message, 'timeout')
-            || str_contains($message, 'operation timed out')
-            || str_contains($message, 'curl error 28');
+        return strpos($message, 'timed out') !== false
+            || strpos($message, 'timeout') !== false
+            || strpos($message, 'operation timed out') !== false
+            || strpos($message, 'curl error 28') !== false;
     }
 }

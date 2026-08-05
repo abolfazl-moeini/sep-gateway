@@ -28,7 +28,7 @@ final class Rules
     /**
      * Merchant order number (ResNum) must equal the host order/reservation id.
      */
-    public static function resNumMatchesOrder(string $resNum, string|int $orderId): bool
+    public static function resNumMatchesOrder(string $resNum, $orderId): bool
     {
         $resNum = trim($resNum);
         $orderId = trim((string) $orderId);
@@ -100,9 +100,9 @@ final class Rules
         }
 
         return $host === 'sep.shaparak.ir'
-            || str_ends_with($host, '.shaparak.ir')
+            || self::endsWith($host, '.shaparak.ir')
             || $host === 'sep.ir'
-            || str_ends_with($host, '.sep.ir');
+            || self::endsWith($host, '.sep.ir');
     }
 
     /**
@@ -182,5 +182,14 @@ final class Rules
         $text = (string) preg_replace('@<(script|style)[^>]*?>.*?</\1>@si', '', $text);
 
         return trim(strip_tags($text));
+    }
+
+    private static function endsWith(string $haystack, string $needle): bool
+    {
+        if ($needle === '') {
+            return true;
+        }
+
+        return substr($haystack, -strlen($needle)) === $needle;
     }
 }

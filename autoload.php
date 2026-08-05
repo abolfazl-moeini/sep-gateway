@@ -19,7 +19,7 @@ if (is_readable($composer)) {
 
 spl_autoload_register(static function (string $class): void {
     $prefix = 'SepGateway\\';
-    if (! str_starts_with($class, $prefix)) {
+    if (strpos($class, $prefix) !== 0) {
         return;
     }
     $relative = substr($class, strlen($prefix));

@@ -54,22 +54,41 @@ main($COMMAND, [
  */
 function main(string $command, array $cfg): void
 {
-    match ($command) {
-        'help', '-h', '--help' => print_help(),
-        'rules' => demo_rules(),
-        'mock-flow' => demo_mock_flow($cfg),
-        'form' => demo_form(),
-        'reverse' => demo_mock_reverse($cfg),
-        'token' => demo_live_token($cfg),
-        'verify' => demo_live_verify($cfg),
-        'callback' => demo_callback_complete($cfg),
-        'psr18' => demo_psr18($cfg),
-        default => (static function () use ($command): void {
+    switch ($command) {
+        case 'help':
+        case '-h':
+        case '--help':
+            print_help();
+            break;
+        case 'rules':
+            demo_rules();
+            break;
+        case 'mock-flow':
+            demo_mock_flow($cfg);
+            break;
+        case 'form':
+            demo_form();
+            break;
+        case 'reverse':
+            demo_mock_reverse($cfg);
+            break;
+        case 'token':
+            demo_live_token($cfg);
+            break;
+        case 'verify':
+            demo_live_verify($cfg);
+            break;
+        case 'callback':
+            demo_callback_complete($cfg);
+            break;
+        case 'psr18':
+            demo_psr18($cfg);
+            break;
+        default:
             fwrite(STDERR, "Unknown command: {$command}\n\n");
             print_help();
             exit(1);
-        })(),
-    };
+    }
 }
 
 function print_help(): void
@@ -215,7 +234,7 @@ function demo_mock_flow(array $cfg): void
         $cfg['amount'],
         static fn (string $refNum): bool => isset($used[$refNum])
     );
-    out('Double-spend blocked', ! $again->success() && str_contains($again->message(), 'double spend'));
+    out('Double-spend blocked', ! $again->success() && strpos($again->message(), 'double spend') !== false);
 }
 
 function demo_form(): void
@@ -379,8 +398,11 @@ function demo_psr18(array $cfg): void
 
     $psr17 = new \Nyholm\Psr7\Factory\Psr17Factory();
     $psr18 = new class ($psr17) implements \Psr\Http\Client\ClientInterface {
-        public function __construct(private \Nyholm\Psr7\Factory\Psr17Factory $factory)
+        private \Nyholm\Psr7\Factory\Psr17Factory $factory;
+
+        public function __construct(\Nyholm\Psr7\Factory\Psr17Factory $factory)
         {
+            $this->factory = $factory;
         }
 
         public function sendRequest(\Psr\Http\Message\RequestInterface $request): \Psr\Http\Message\ResponseInterface
@@ -433,7 +455,7 @@ $gateway = new SepGateway\Gateway(new SepGateway\Config($terminalId), $http);
 PHP;
 }
 
-function out(string $label, mixed $value = null): void
+function out(string $label, $value = null): void
 {
     if ($value === null) {
         echo $label, "\n";

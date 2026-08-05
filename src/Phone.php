@@ -14,10 +14,10 @@ final class Phone
         if ($phone === '') {
             return '';
         }
-        if (str_starts_with($phone, '98') && strlen($phone) > 10) {
+        if (strpos($phone, '98') === 0 && strlen($phone) > 10) {
             $phone = substr($phone, 2);
         }
-        if (str_starts_with($phone, '0')) {
+        if (strpos($phone, '0') === 0) {
             $phone = substr($phone, 1);
         }
         if (! preg_match('/^9\d{9}$/', $phone)) {

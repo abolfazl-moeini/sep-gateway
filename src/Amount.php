@@ -17,7 +17,7 @@ final class Amount
      * @param string $currency ISO-like code (IRT/TOMAN/TMN trigger ×10 in auto mode)
      * @param string $mode auto|irr|irt
      */
-    public static function toIrr(float|int|string $total, string $currency = 'IRR', string $mode = self::MODE_AUTO): int
+    public static function toIrr($total, string $currency = 'IRR', string $mode = self::MODE_AUTO): int
     {
         $amount = (float) $total;
         $mode = strtolower(trim($mode));

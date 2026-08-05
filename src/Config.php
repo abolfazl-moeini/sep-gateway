@@ -33,14 +33,14 @@ final class Config
     /** ResNum1…ResNum4 max length for reporting fields. */
     public const RES_NUM_EXTRA_MAX_LENGTH = 50;
 
-    private readonly string $terminalId;
-    private readonly int $httpTimeoutSeconds;
-    private readonly bool $verifySsl;
+    private string $terminalId;
+    private int $httpTimeoutSeconds;
+    private bool $verifySsl;
 
     public function __construct(
         string $terminalId,
         int $httpTimeoutSeconds = 45,
-        bool $verifySsl = true,
+        bool $verifySsl = true
     ) {
         $terminalId = trim($terminalId);
         if ($terminalId === '' || ! preg_match('/^\d+$/', $terminalId)) {

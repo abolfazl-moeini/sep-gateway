@@ -18,8 +18,17 @@ final class MockClient implements ClientInterface
     /** @var array{url: string, body: mixed, headers: array<string, string>, timeout: int, verify_ssl: bool}|null */
     private ?array $lastRequest = null;
 
-    public function enqueue(Response|SepException $response): void
+    /**
+     * @param Response|SepException $response
+     */
+    public function enqueue($response): void
     {
+        if (! $response instanceof Response && ! $response instanceof SepException) {
+            throw new SepException(
+                'MockClient accepts only Response or SepException.',
+                'sep_mock_invalid_response'
+            );
+        }
         $this->queue[] = $response;
     }
 
@@ -45,7 +54,7 @@ final class MockClient implements ClientInterface
 
     public function postJson(
         string $url,
-        array|string $body,
+        $body,
         array $headers = [],
         int $timeoutSeconds = 45,
         bool $verifySsl = true

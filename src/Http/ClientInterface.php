@@ -27,7 +27,7 @@ interface ClientInterface
      */
     public function postJson(
         string $url,
-        array|string $body,
+        $body,
         array $headers = [],
         int $timeoutSeconds = 45,
         bool $verifySsl = true

@@ -22,11 +22,13 @@ final class Client
     private const RETRYABLE_ERRORS = ['sep_http_timeout', 'sep_http_failed'];
 
     private ClientInterface $http;
+    private Config $config;
 
     public function __construct(
-        private readonly Config $config,
-        ?ClientInterface $http = null,
+        Config $config,
+        ?ClientInterface $http = null
     ) {
+        $this->config = $config;
         $this->http = $http ?? new CurlClient();
     }
 

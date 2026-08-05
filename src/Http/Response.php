@@ -5,16 +5,25 @@ namespace SepGateway\Http;
 
 final class Response
 {
+    private int $statusCode;
+    private string $body;
+    private array $headers;
+    private ?array $json;
+
     /**
      * @param array<string, string> $headers
      * @param array<string, mixed>|null $json
      */
     public function __construct(
-        private readonly int $statusCode,
-        private readonly string $body,
-        private readonly array $headers = [],
-        private readonly ?array $json = null,
+        int $statusCode,
+        string $body,
+        array $headers = [],
+        ?array $json = null
     ) {
+        $this->statusCode = $statusCode;
+        $this->body = $body;
+        $this->headers = $headers;
+        $this->json = $json;
     }
 
     public function statusCode(): int

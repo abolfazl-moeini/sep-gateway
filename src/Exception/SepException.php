@@ -7,13 +7,17 @@ use RuntimeException;
 
 final class SepException extends RuntimeException
 {
+    /** @var string */
+    private $errorCode;
+
     public function __construct(
         string $message,
-        private readonly string $errorCode = 'sep_error',
+        string $errorCode = 'sep_error',
         int $code = 0,
         ?\Throwable $previous = null
     ) {
         parent::__construct($message, $code, $previous);
+        $this->errorCode = $errorCode;
     }
 
     public function errorCode(): string

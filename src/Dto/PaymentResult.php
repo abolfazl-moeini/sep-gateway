@@ -8,20 +8,37 @@ namespace SepGateway\Dto;
  */
 final class PaymentResult
 {
+    private bool $success;
+    private string $status;
+    private string $message;
+    private string $refNum;
+    private string $rrn;
+    private string $traceNo;
+    private array $callback;
+    private array $verifyRaw;
+
     /**
      * @param array<string, mixed> $callback
      * @param array<string, mixed> $verifyRaw
      */
     public function __construct(
-        private readonly bool $success,
-        private readonly string $status,
-        private readonly string $message,
-        private readonly string $refNum = '',
-        private readonly string $rrn = '',
-        private readonly string $traceNo = '',
-        private readonly array $callback = [],
-        private readonly array $verifyRaw = [],
+        bool $success,
+        string $status,
+        string $message,
+        string $refNum = '',
+        string $rrn = '',
+        string $traceNo = '',
+        array $callback = [],
+        array $verifyRaw = []
     ) {
+        $this->success = $success;
+        $this->status = $status;
+        $this->message = $message;
+        $this->refNum = $refNum;
+        $this->rrn = $rrn;
+        $this->traceNo = $traceNo;
+        $this->callback = $callback;
+        $this->verifyRaw = $verifyRaw;
     }
 
     public static function ok(

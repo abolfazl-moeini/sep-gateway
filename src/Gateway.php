@@ -25,11 +25,13 @@ use SepGateway\Http\ClientInterface;
 final class Gateway
 {
     private Client $client;
+    private Config $config;
 
     public function __construct(
-        private readonly Config $config,
-        ?ClientInterface $http = null,
+        Config $config,
+        ?ClientInterface $http = null
     ) {
+        $this->config = $config;
         $this->client = new Client($config, $http);
     }
 
@@ -100,9 +102,9 @@ final class Gateway
      */
     public function completePayment(
         array $callbackRaw,
-        string|int $expectedOrderId,
+        $expectedOrderId,
         int $expectedAmountIrr,
-        callable $refNumAlreadyUsed,
+        callable $refNumAlreadyUsed
     ): PaymentResult {
         $params = Rules::normalizeCallbackParams($callbackRaw);
 

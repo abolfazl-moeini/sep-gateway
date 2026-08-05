@@ -5,16 +5,25 @@ namespace SepGateway\Dto;
 
 final class TokenResult
 {
+    private string $token;
+    private string $formUrl;
+    private array $raw;
+    private bool $getMethod;
+
     /**
      * @param array<string, mixed> $raw
      * @param bool $getMethod GetMethod chosen at token time; the redirect form must repeat it
      */
     public function __construct(
-        private readonly string $token,
-        private readonly string $formUrl,
-        private readonly array $raw = [],
-        private readonly bool $getMethod = false,
+        string $token,
+        string $formUrl,
+        array $raw = [],
+        bool $getMethod = false
     ) {
+        $this->token = $token;
+        $this->formUrl = $formUrl;
+        $this->raw = $raw;
+        $this->getMethod = $getMethod;
     }
 
     public function token(): string

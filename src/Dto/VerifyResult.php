@@ -5,15 +5,22 @@ namespace SepGateway\Dto;
 
 final class VerifyResult
 {
+    private int $resultCode;
+    private array $detail;
+    private array $raw;
+
     /**
      * @param array<string, mixed> $raw
      * @param array<string, mixed> $detail
      */
     public function __construct(
-        private readonly int $resultCode,
-        private readonly array $detail,
-        private readonly array $raw,
+        int $resultCode,
+        array $detail,
+        array $raw
     ) {
+        $this->resultCode = $resultCode;
+        $this->detail = $detail;
+        $this->raw = $raw;
     }
 
     public function resultCode(): int

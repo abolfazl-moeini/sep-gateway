@@ -9,6 +9,13 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/autoload.php';
 
+if (! function_exists('str_contains')) {
+    function str_contains(string $haystack, string $needle): bool
+    {
+        return $needle === '' || strpos($haystack, $needle) !== false;
+    }
+}
+
 use Nyholm\Psr7\Factory\Psr17Factory;
 use Psr\Http\Client\ClientExceptionInterface;
 use Psr\Http\Client\ClientInterface as Psr18ClientInterface;
@@ -55,7 +62,7 @@ function skip(string $message): void
     echo "  SKIP  {$message}\n";
 }
 
-function same(mixed $expected, mixed $actual, string $message): void
+function same($expected, $actual, string $message): void
 {
     $equal = $expected === $actual;
     ok($equal, $message . ($equal ? '' : sprintf(
@@ -531,9 +538,11 @@ if (! interface_exists(Psr18ClientInterface::class) || ! class_exists(Psr17Facto
         public int $calls = 0;
         /** @var list<ResponseInterface|\Throwable> */
         private array $queue = [];
+        private Psr17Factory $factory;
 
-        public function __construct(private Psr17Factory $factory)
+        public function __construct(Psr17Factory $factory)
         {
+            $this->factory = $factory;
         }
 
         public function enqueueJson(array $json, int $status = 200, array $headers = []): void
@@ -598,16 +607,27 @@ if (! interface_exists(Psr18ClientInterface::class) || ! class_exists(Psr17Facto
     ]);
     same('tok_psr18', $token->token(), 'PSR-18 bridge returns the token');
     same('https://neo-pg.sep.ir/transaction/init', $token->formUrl(), 'PSR-18 response headers map to Neo-PG URL');
-    same('POST', $recording->lastRequest?->getMethod(), 'PSR-18 sends POST');
-    same('application/json', $recording->lastRequest?->getHeaderLine('Content-Type'), 'PSR-18 sets JSON Content-Type');
-    $sent = json_decode((string) $recording->lastRequest?->getBody(), true);
+    same('POST', $recording->lastRequest !== null ? $recording->lastRequest->getMethod() : null, 'PSR-18 sends POST');
+    same(
+        'application/json',
+        $recording->lastRequest !== null ? $recording->lastRequest->getHeaderLine('Content-Type') : null,
+        'PSR-18 sets JSON Content-Type'
+    );
+    $sent = json_decode((string) ($recording->lastRequest !== null ? $recording->lastRequest->getBody() : ''), true);
     same(TERMINAL, (string) ($sent['TerminalId'] ?? ''), 'PSR-18 body carries TerminalId');
     same(['timeout' => 12, 'verify_ssl' => false], $configured, 'configureRequest receives Config timeout/TLS');
-    same('12', $recording->lastRequest?->getHeaderLine('X-Test-Timeout'), 'configureRequest can mutate the PSR-7 request');
+    same(
+        '12',
+        $recording->lastRequest !== null ? $recording->lastRequest->getHeaderLine('X-Test-Timeout') : null,
+        'configureRequest can mutate the PSR-7 request'
+    );
 
     $timeoutEx = new class ($psr17->createRequest('POST', 'https://example.test')) extends \RuntimeException implements NetworkExceptionInterface {
-        public function __construct(private RequestInterface $request)
+        private RequestInterface $request;
+
+        public function __construct(RequestInterface $request)
         {
+            $this->request = $request;
             parent::__construct('cURL error 28: Operation timed out');
         }
 
@@ -622,8 +642,11 @@ if (! interface_exists(Psr18ClientInterface::class) || ! class_exists(Psr17Facto
     ok($thrown && $code === 'sep_http_timeout', 'PSR-18 NetworkException timeout maps to sep_http_timeout');
 
     $failEx = new class ($psr17->createRequest('POST', 'https://example.test')) extends \RuntimeException implements NetworkExceptionInterface {
-        public function __construct(private RequestInterface $request)
+        private RequestInterface $request;
+
+        public function __construct(RequestInterface $request)
         {
+            $this->request = $request;
             parent::__construct('Could not resolve host');
         }
 
@@ -666,8 +689,11 @@ if (! interface_exists(Psr18ClientInterface::class) || ! class_exists(Psr17Facto
 
     // A malformed request is deterministic: it must fail fast instead of being retried.
     $requestEx = new class ($psr17->createRequest('POST', 'https://example.test')) extends \RuntimeException implements RequestExceptionInterface {
-        public function __construct(private RequestInterface $request)
+        private RequestInterface $request;
+
+        public function __construct(RequestInterface $request)
         {
+            $this->request = $request;
             parent::__construct('Request body is not valid');
         }
 

@@ -2,7 +2,7 @@
 
 کلاینت **بدون وابستگی به فریم‌ورک** برای درگاه پرداخت اینترنتی بانک سامان (**SEP OnlinePG**).
 
-> PHP ≥ 8.1 · Token → Redirect → Callback → Verify · اختیاری: Reverse · تزریق HTTP با **PSR-18**
+> PHP ≥ 7.4 · Token → Redirect → Callback → Verify · اختیاری: Reverse · تزریق HTTP با **PSR-18**
 
 ---
 

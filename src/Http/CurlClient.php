@@ -15,7 +15,7 @@ final class CurlClient implements ClientInterface
 {
     public function postJson(
         string $url,
-        array|string $body,
+        $body,
         array $headers = [],
         int $timeoutSeconds = 45,
         bool $verifySsl = true
@@ -91,7 +91,7 @@ final class CurlClient implements ClientInterface
     {
         $headers = [];
         foreach (preg_split("/\r\n|\n|\r/", $raw) ?: [] as $line) {
-            if ($line === '' || ! str_contains($line, ':')) {
+            if ($line === '' || strpos($line, ':') === false) {
                 continue;
             }
             [$name, $value] = explode(':', $line, 2);
