@@ -73,8 +73,8 @@ final class CurlClient implements ClientInterface
         $headerSize = (int) curl_getinfo($ch, CURLINFO_HEADER_SIZE);
         curl_close($ch);
 
-        $rawHeaders = substr($raw, 0, $headerSize);
-        $rawBody = substr($raw, $headerSize);
+        $rawHeaders = (string) substr($raw, 0, $headerSize);
+        $rawBody = (string) substr($raw, $headerSize);
         $parsedHeaders = $this->parseHeaders((string) $rawHeaders);
         $json = json_decode((string) $rawBody, true);
 

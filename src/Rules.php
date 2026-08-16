@@ -193,6 +193,6 @@ final class Rules
             return true;
         }
 
-        return substr($haystack, -strlen($needle)) === $needle;
+        return (string) substr($haystack, -strlen($needle)) === $needle;
     }
 }

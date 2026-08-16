@@ -22,7 +22,7 @@ spl_autoload_register(static function (string $class): void {
     if (strpos($class, $prefix) !== 0) {
         return;
     }
-    $relative = substr($class, strlen($prefix));
+    $relative = (string) substr($class, strlen($prefix));
     $path = __DIR__ . '/src/' . str_replace('\\', '/', $relative) . '.php';
     if (is_readable($path)) {
         require_once $path;

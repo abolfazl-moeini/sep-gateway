@@ -15,10 +15,10 @@ final class Phone
             return '';
         }
         if (strpos($phone, '98') === 0 && strlen($phone) > 10) {
-            $phone = substr($phone, 2);
+            $phone = (string) substr($phone, 2);
         }
         if (strpos($phone, '0') === 0) {
-            $phone = substr($phone, 1);
+            $phone = (string) substr($phone, 1);
         }
         if (! preg_match('/^9\d{9}$/', $phone)) {
             return '';

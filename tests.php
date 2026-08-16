@@ -425,7 +425,7 @@ foreach ($cases as [$label, $params, $expectedStatus, $needle]) {
     $http = new MockClient();
     $result = gateway_with($http)->completePayment($params, ORDER_ID, AMOUNT, $neverUsed);
     ok(
-        ! $result->success() && $result->status() === $expectedStatus && str_contains($result->message(), $needle),
+        ! $result->success() && $result->status() === $expectedStatus && strpos($result->message(), $needle) !== false,
         "Rejects {$label} as {$expectedStatus}"
     );
     same(null, $http->lastRequest(), "No verify call for {$label}");
@@ -445,24 +445,24 @@ $result = gateway_with($http)->completePayment(
     AMOUNT,
     static fn (): bool => true
 );
-ok(! $result->success() && str_contains($result->message(), 'double spend'), 'Reused RefNum is blocked');
+ok(! $result->success() && strpos($result->message(), 'double spend') !== false, 'Reused RefNum is blocked');
 same(null, $http->lastRequest(), 'No verify call for a reused RefNum');
 
 $http = new MockClient();
 $http->enqueueJson(verify_body(['OrginalAmount' => 999]));
 $result = gateway_with($http)->completePayment(callback_params(), ORDER_ID, AMOUNT, $neverUsed);
-ok(! $result->success() && str_contains($result->message(), 'verify amount mismatch'), 'Verify amount mismatch fails');
+ok(! $result->success() && strpos($result->message(), 'verify amount mismatch') !== false, 'Verify amount mismatch fails');
 
 $http = new MockClient();
 $http->enqueueJson(verify_body(['RefNum' => 'OTHER']));
 $result = gateway_with($http)->completePayment(callback_params(), ORDER_ID, AMOUNT, $neverUsed);
-ok(! $result->success() && str_contains($result->message(), 'RefNum/TerminalNumber'), 'Verify detail mismatch fails');
+ok(! $result->success() && strpos($result->message(), 'RefNum/TerminalNumber') !== false, 'Verify detail mismatch fails');
 
 $http = new MockClient();
 $http->enqueueJson(['ResultCode' => -6, 'ResultDescription' => '<i>expired</i>']);
 $result = gateway_with($http)->completePayment(callback_params(), ORDER_ID, AMOUNT, $neverUsed);
-ok(! $result->success() && str_contains($result->message(), 'expired'), 'Verify failure message is surfaced');
-ok(! str_contains($result->message(), '<i>'), 'Verify failure message carries no HTML');
+ok(! $result->success() && strpos($result->message(), 'expired') !== false, 'Verify failure message is surfaced');
+ok(strpos($result->message(), '<i>') === false, 'Verify failure message carries no HTML');
 
 $http = new MockClient();
 $http->enqueueJson(['ResultCode' => 0, 'TransactionDetail' => ['OrginalAmount' => AMOUNT]]);
@@ -478,13 +478,13 @@ same('777', $result->traceNo(), 'TraceNo falls back to callback value');
 
 echo "== RedirectForm ==\n";
 $html = RedirectForm::render('tok"><script>', 'https://evil.example/phish');
-ok(str_contains($html, 'action="' . Config::FORM_URL . '"'), 'Untrusted action falls back to SEP form URL');
-ok(! str_contains($html, '<script>alert'), 'No injected script survives');
-ok(str_contains($html, 'value="tok&quot;&gt;&lt;script&gt;"'), 'Token is attribute-escaped');
-ok(str_contains($html, 'name="Token"') && str_contains($html, 'name="GetMethod"'), 'Form posts Token and GetMethod');
-ok(str_contains($html, 'name="GetMethod" value=""'), 'Default GetMethod is empty (POST callback)');
+ok(strpos($html, 'action="' . Config::FORM_URL . '"') !== false, 'Untrusted action falls back to SEP form URL');
+ok(strpos($html, '<script>alert') === false, 'No injected script survives');
+ok(strpos($html, 'value="tok&quot;&gt;&lt;script&gt;"') !== false, 'Token is attribute-escaped');
+ok(strpos($html, 'name="Token"') !== false && strpos($html, 'name="GetMethod"') !== false, 'Form posts Token and GetMethod');
+ok(strpos($html, 'name="GetMethod" value=""') !== false, 'Default GetMethod is empty (POST callback)');
 $htmlGet = RedirectForm::render('tok123', Config::FORM_URL, 'go', true);
-ok(str_contains($htmlGet, 'name="GetMethod" value="true"'), 'GetMethod=true is rendered when requested');
+ok(strpos($htmlGet, 'name="GetMethod" value="true"') !== false, 'GetMethod=true is rendered when requested');
 same(
     Config::SEND_TOKEN_URL . '?token=tok%2F1',
     RedirectForm::sendTokenUrl('tok/1'),
@@ -506,11 +506,11 @@ $getToken = gateway_with($http)->startPayment([
 ]);
 ok($getToken->getMethod(), 'TokenResult remembers the GetMethod choice');
 ok(
-    str_contains(RedirectForm::fromTokenResult($getToken), 'name="GetMethod" value="true"'),
+    strpos(RedirectForm::fromTokenResult($getToken), 'name="GetMethod" value="true"') !== false,
     'Redirect form repeats GetMethod from the token request'
 );
 ok(
-    str_contains(RedirectForm::fromTokenResult($getToken, 'go', false), 'name="GetMethod" value=""'),
+    strpos(RedirectForm::fromTokenResult($getToken, 'go', false), 'name="GetMethod" value=""') !== false,
     'Explicit GetMethod argument still overrides the token default'
 );
 $sent = json_decode((string) json_encode($http->lastRequest()['body'] ?? []), true);
@@ -525,7 +525,7 @@ $postToken = gateway_with($http)->startPayment([
 ]);
 ok(! $postToken->getMethod(), 'GetMethod defaults to false (POST callback)');
 ok(
-    str_contains(RedirectForm::fromTokenResult($postToken), 'name="GetMethod" value=""'),
+    strpos(RedirectForm::fromTokenResult($postToken), 'name="GetMethod" value=""') !== false,
     'Default token renders an empty GetMethod'
 );
 
@@ -717,7 +717,7 @@ if (! interface_exists(Psr18ClientInterface::class) || ! class_exists(Psr17Facto
         static fn () => (new Gateway(new Config(TERMINAL), $bridge))->client()->verifyTransaction('REF-1')
     );
     ok($thrown && $code === 'sep_http_failed', 'Non-PSR exception from an injected client becomes a SepException');
-    ok(str_contains($message, 'must be of type array'), 'Original transport error is preserved in the message');
+    ok(strpos($message, 'must be of type array') !== false, 'Original transport error is preserved in the message');
 
     $recording->enqueueException(new SepException('mock is empty', 'sep_mock_empty'));
     [$thrown, $code] = catch_sep(static fn () => (new Gateway(new Config(TERMINAL), $bridge))->startPayment([
@@ -736,7 +736,7 @@ if (! interface_exists(Psr18ClientInterface::class) || ! class_exists(Psr17Facto
         $neverUsed
     );
     ok(
-        ! $result->success() && str_contains($result->message(), 'SEP verify failed'),
+        ! $result->success() && strpos($result->message(), 'SEP verify failed') !== false,
         'completePayment survives a misbehaving injected client instead of crashing'
     );
 }
