@@ -139,7 +139,8 @@ function demo_rules(): void
         'RefNum' => '',
     ]));
     out('ResNum matches order', Rules::resNumMatchesOrder('42', 42));
-    out('Allowed Neo-PG URL', Rules::isAllowedIpgUrl('https://neo-pg.sep.ir/transaction/init'));
+    out('Allowed classic OnlinePG URL', Rules::isAllowedIpgUrl('https://sep.shaparak.ir/OnlinePG/OnlinePG'));
+    out('Reject Neo-PG URL', ! Rules::isAllowedIpgUrl('https://neo-pg.sep.ir/transaction/init'));
     out('Reject evil IPG URL', ! Rules::isAllowedIpgUrl('https://evil.example/phish'));
     out('Verified amount match', Rules::verifiedAmountMatches([
         'ResultCode' => 0,
@@ -187,7 +188,7 @@ function demo_mock_flow(array $cfg): void
     ]);
 
     out('Token', $token->token());
-    out('Form URL (Neo-PG)', $token->formUrl());
+    out('Form URL (classic OnlinePG)', $token->formUrl());
     out('Token request captured', $http->lastRequest()['url'] ?? '');
 
     $used = [];

@@ -9,7 +9,7 @@ use WPDev\SepGateway\Gateway;
 use WPDev\SepGateway\RedirectForm;
 
 // Edit these values, upload this file, then open it in a browser.
-$terminalId = '2015';
+$terminalId = '10000000';
 $amountIrr = 12000;
 $resNum = '1001';
 $cellNumber = '09121234567';
@@ -62,7 +62,16 @@ if (isset($_POST['State']) || isset($_GET['State'])) {
     exit;
 }
 
-echo '<h1>SEP live playground</h1>';
-echo '<p>Amount: ' . number_format($amountIrr) . ' IRR</p>';
-echo '<p>Callback: <code>' . htmlspecialchars($callbackUrl) . '</code></p>';
-echo '<p><a href="?init=1">Start payment</a></p>';
+echo '<!DOCTYPE html>';
+echo '<html lang="fa" dir="rtl">';
+echo '<head><meta charset="UTF-8"><title>SEP Classic Playground</title></head>';
+echo '<body>';
+echo '<h1>SEP live playground (حالت کلاسیک OnlinePG)</h1>';
+echo '<p><strong>ترمینال:</strong> ' . htmlspecialchars($terminalId) . '</p>';
+echo '<p><strong>مبلغ:</strong> ' . number_format($amountIrr) . ' ریال</p>';
+echo '<p><strong>آدرس بازگشت (Callback):</strong> <code>' . htmlspecialchars($callbackUrl) . '</code></p>';
+echo '<p><a href="?init=1" style="display:inline-block;padding:10px 20px;background:#008060;color:#fff;text-decoration:none;border-radius:4px;">شروع پرداخت با درگاه کلاسیک سامان</a></p>';
+echo '<hr>';
+echo '<p><small>برای تست حالت جدید نئو سامان، فایل <a href="playground_neo.php">playground_neo.php</a> را باز کنید.</small></p>';
+echo '</body>';
+echo '</html>';

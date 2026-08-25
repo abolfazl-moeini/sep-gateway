@@ -10,7 +10,7 @@
 
 | موضوع | توضیح |
 | --- | --- |
-| چه می‌کند | Token، فرم هدایت به درگاه، Verify اجباری، Reverse اختیاری، پشتیبانی Neo-PG (`X-IPG-Url`) |
+| چه می‌کند | Token، فرم هدایت به درگاهٔ کلاسیک OnlinePG، Verify اجباری، Reverse اختیاری (Neo-PG / `X-IPG-Url` دنبال نمی‌شود) |
 | چه نیست | پلاگین وردپرس / ووکامرس / لاراول — فقط کتابخانهٔ خالص PHP |
 | پیش‌نیاز SEP | IP سرور ایران ثبت‌شده، **TerminalId** (نه MID)، HTTPS، حداقل مبلغ **۲۰۰۰ ریال** |
 | حمل‌ونقل HTTP | پیش‌فرض `CurlClient`؛ یا هر کلاینت PSR-18 (Guzzle / `wp_remote_*`) با `Psr18Client` |
@@ -94,6 +94,7 @@ Timeout و TLS را روی خود کلاینت تزریقی تنظیم کنید 
 3. همیشه **`OrginalAmount`** (املای API) را با مبلغ سفارش مقایسه کنید.
 4. در Verify/Reverse فیلد ترمینال **`TerminalNumber`** است، نه `TerminalId`.
 5. Redirect فقط از دامنهٔ ثبت‌شده (Referrer معتبر).
+6. **Neo-PG دنبال نمی‌شود:** هدر `X-IPG-Url` و هدر `Accept: application/json` باعث هدایت به `neo-pg.sep.ir` می‌شوند؛ ترمینال‌های کلاسیک باید به `https://sep.shaparak.ir/OnlinePG/OnlinePG` بروند.
 
 ---
 

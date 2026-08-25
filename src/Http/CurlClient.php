@@ -37,7 +37,9 @@ final class CurlClient implements ClientInterface
             );
         }
 
-        $headerLines = ['Content-Type: application/json', 'Accept: application/json'];
+        // Do not send Accept: application/json — SEP may treat it as Neo-PG and
+        // return X-IPG-Url pointing at neo-pg.sep.ir (classic OnlinePG does not).
+        $headerLines = ['Content-Type: application/json'];
         foreach ($headers as $name => $value) {
             $headerLines[] = $name . ': ' . $value;
         }

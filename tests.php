@@ -158,7 +158,7 @@ ok(Rules::callbackTerminalMatches(['MID' => '9999'], TERMINAL), 'Merchant MID ne
 ok(Rules::callbackTerminalMatches([], TERMINAL), 'Missing terminal on callback is tolerated');
 ok(! Rules::callbackTerminalMatches(['TerminalId' => '9999'], TERMINAL), 'Wrong TerminalId fails');
 ok(Rules::isAllowedIpgUrl('https://sep.shaparak.ir/OnlinePG/OnlinePG'), 'Classic host allowed');
-ok(Rules::isAllowedIpgUrl('https://neo-pg.sep.ir/transaction/init'), 'Neo-PG host allowed');
+ok(! Rules::isAllowedIpgUrl('https://neo-pg.sep.ir/transaction/init'), 'Neo-PG host is not used');
 ok(! Rules::isAllowedIpgUrl('http://sep.shaparak.ir/OnlinePG/OnlinePG'), 'Plain HTTP rejected');
 ok(! Rules::isAllowedIpgUrl('https://evil.example/phish'), 'Unknown host rejected');
 ok(! Rules::isAllowedIpgUrl('https://sep.ir.evil.example/x'), 'Suffix-spoofing host rejected');
@@ -200,7 +200,7 @@ same(12000, (int) ($sent['Amount'] ?? 0), 'IRT amount converted to rial');
 same(ORDER_ID, (string) ($sent['ResNum'] ?? ''), 'ResNum forwarded');
 same('9121234567', (string) ($sent['CellNumber'] ?? ''), 'CellNumber normalized');
 ok(! array_key_exists('TokenExpiryInMin', $sent), 'TokenExpiryInMin omitted when unset');
-same('https://neo-pg.sep.ir/transaction/init', $token->formUrl(), 'Trusted X-IPG-Url is used');
+same(Config::FORM_URL, $token->formUrl(), 'X-IPG-Url / Neo-PG is ignored; classic OnlinePG is used');
 same(true, $http->lastRequest()['verify_ssl'] ?? null, 'TLS verification is on by default');
 same(45, $http->lastRequest()['timeout'] ?? null, 'Configured timeout reaches the HTTP client');
 
@@ -225,7 +225,7 @@ $token = gateway_with($http)->startPayment([
 $sent = json_decode((string) json_encode($http->lastRequest()['body'] ?? []), true);
 same(30, (int) ($sent['TokenExpiryInMin'] ?? 0), 'TokenExpiryInMin forwarded when set');
 ok(! array_key_exists('CellNumber', $sent), 'CellNumber omitted when empty');
-same(Config::FORM_URL, $token->formUrl(), 'Untrusted X-IPG-Url falls back to classic form URL');
+same(Config::FORM_URL, $token->formUrl(), 'X-IPG-Url is ignored even when the host looks trusted');
 
 $http = new MockClient();
 $http->enqueueJson(['status' => -1, 'errorCode' => '5', 'errorDesc' => '<b>invalid</b> ResNum']);
@@ -481,8 +481,8 @@ $html = RedirectForm::render('tok"><script>', 'https://evil.example/phish');
 ok(strpos($html, 'action="' . Config::FORM_URL . '"') !== false, 'Untrusted action falls back to SEP form URL');
 ok(strpos($html, '<script>alert') === false, 'No injected script survives');
 ok(strpos($html, 'value="tok&quot;&gt;&lt;script&gt;"') !== false, 'Token is attribute-escaped');
-ok(strpos($html, 'name="Token"') !== false && strpos($html, 'name="GetMethod"') !== false, 'Form posts Token and GetMethod');
-ok(strpos($html, 'name="GetMethod" value=""') !== false, 'Default GetMethod is empty (POST callback)');
+ok(strpos($html, 'name="Token"') !== false, 'Form posts Token');
+ok(strpos($html, 'name="GetMethod"') === false, 'Default form omits GetMethod (classic POST callback)');
 $htmlGet = RedirectForm::render('tok123', Config::FORM_URL, 'go', true);
 ok(strpos($htmlGet, 'name="GetMethod" value="true"') !== false, 'GetMethod=true is rendered when requested');
 same(
@@ -510,8 +510,8 @@ ok(
     'Redirect form repeats GetMethod from the token request'
 );
 ok(
-    strpos(RedirectForm::fromTokenResult($getToken, 'go', false), 'name="GetMethod" value=""') !== false,
-    'Explicit GetMethod argument still overrides the token default'
+    strpos(RedirectForm::fromTokenResult($getToken, 'go', false), 'name="GetMethod"') === false,
+    'Explicit GetMethod=false omits the field (classic POST callback)'
 );
 $sent = json_decode((string) json_encode($http->lastRequest()['body'] ?? []), true);
 ok(! array_key_exists('GetMethod', $sent), 'GetMethod is a form field, never part of the token payload');
@@ -525,8 +525,8 @@ $postToken = gateway_with($http)->startPayment([
 ]);
 ok(! $postToken->getMethod(), 'GetMethod defaults to false (POST callback)');
 ok(
-    strpos(RedirectForm::fromTokenResult($postToken), 'name="GetMethod" value=""') !== false,
-    'Default token renders an empty GetMethod'
+    strpos(RedirectForm::fromTokenResult($postToken), 'name="GetMethod"') === false,
+    'Default token omits GetMethod'
 );
 
 echo "== PSR-18 bridge ==\n";
@@ -608,12 +608,17 @@ if (! interface_exists(Psr18ClientInterface::class) || ! class_exists(Psr17Facto
         'cell_number' => '09121234567',
     ]);
     same('tok_psr18', $token->token(), 'PSR-18 bridge returns the token');
-    same('https://neo-pg.sep.ir/transaction/init', $token->formUrl(), 'PSR-18 response headers map to Neo-PG URL');
+    same(Config::FORM_URL, $token->formUrl(), 'PSR-18 token still uses classic OnlinePG form URL');
     same('POST', $recording->lastRequest !== null ? $recording->lastRequest->getMethod() : null, 'PSR-18 sends POST');
     same(
         'application/json',
         $recording->lastRequest !== null ? $recording->lastRequest->getHeaderLine('Content-Type') : null,
         'PSR-18 sets JSON Content-Type'
+    );
+    same(
+        '',
+        $recording->lastRequest !== null ? $recording->lastRequest->getHeaderLine('Accept') : 'missing',
+        'Accept is omitted so SEP stays on classic OnlinePG'
     );
     $sent = json_decode((string) ($recording->lastRequest !== null ? $recording->lastRequest->getBody() : ''), true);
     same(TERMINAL, (string) ($sent['TerminalId'] ?? ''), 'PSR-18 body carries TerminalId');

@@ -86,7 +86,6 @@ final class Psr18Client implements ClientInterface
         $request = $this->requestFactory
             ->createRequest('POST', $url)
             ->withHeader('Content-Type', 'application/json')
-            ->withHeader('Accept', 'application/json')
             ->withBody($this->streamFactory->createStream($payload));
 
         foreach ($headers as $name => $value) {

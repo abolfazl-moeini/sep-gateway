@@ -80,7 +80,8 @@ final class Rules
     }
 
     /**
-     * Only follow Neo-PG / OnlinePG hosts under SEP / Shaparak HTTPS domains.
+     * Only classic OnlinePG hosts under Shaparak HTTPS.
+     * Neo-PG (neo-pg.sep.ir via X-IPG-Url) is not used.
      * Rejects userinfo (https://user:pass@host/...) which filter_var still accepts.
      */
     public static function isAllowedIpgUrl(string $url): bool
@@ -103,9 +104,7 @@ final class Rules
         }
 
         return $host === 'sep.shaparak.ir'
-            || self::endsWith($host, '.shaparak.ir')
-            || $host === 'sep.ir'
-            || self::endsWith($host, '.sep.ir');
+            || self::endsWith($host, '.shaparak.ir');
     }
 
     /**

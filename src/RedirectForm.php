@@ -7,9 +7,9 @@ use WPDev\SepGateway\Dto\TokenResult;
 use WPDev\SepGateway\Exception\SepException;
 
 /**
- * Buyer redirect helpers for SEP OnlinePG / Neo-PG.
+ * Buyer redirect helpers for classic SEP OnlinePG.
  *
- * Preferred: auto-submit POST form with Token (+ optional GetMethod).
+ * Preferred: auto-submit POST form with Token (+ GetMethod only when true).
  * Alternative: GET SendToken URL (callback always POST; GetMethod unavailable).
  */
 final class RedirectForm
@@ -50,13 +50,14 @@ final class RedirectForm
         $action = htmlspecialchars($actionUrl, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
         $tokenAttr = htmlspecialchars($token, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
         $msg = htmlspecialchars($message, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-        $getMethodAttr = $getMethod ? 'true' : '';
+        $getMethodField = $getMethod
+            ? "\n    <input type=\"hidden\" name=\"GetMethod\" value=\"true\">"
+            : '';
 
         return <<<HTML
 <p>{$msg}</p>
 <form id="sep_payment_form" method="post" action="{$action}">
-    <input type="hidden" name="Token" value="{$tokenAttr}">
-    <input type="hidden" name="GetMethod" value="{$getMethodAttr}">
+    <input type="hidden" name="Token" value="{$tokenAttr}">{$getMethodField}
     <noscript><button type="submit">Pay</button></noscript>
 </form>
 <script>document.getElementById("sep_payment_form").submit();</script>
@@ -66,7 +67,7 @@ HTML;
     /**
      * Classic GET redirect URL (SendToken). Callback is always POST.
      *
-     * Prefer POST form for Neo-PG (X-IPG-Url) and when GetMethod is needed.
+     * Prefer POST form when GetMethod is needed.
      */
     public static function sendTokenUrl(string $token): string
     {

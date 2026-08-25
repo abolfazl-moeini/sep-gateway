@@ -154,13 +154,9 @@ final class Client
             );
         }
 
-        $formUrl = Config::FORM_URL;
-        $neo = $response->header('x-ipg-url');
-        if ($neo !== '' && Rules::isAllowedIpgUrl($neo)) {
-            $formUrl = $neo;
-        }
-
-        return new TokenResult($token, $formUrl, $body, $getMethod);
+        // Classic OnlinePG only. SEP may also return X-IPG-Url (Neo-PG / بلوپی);
+        // that path is not enabled for this terminal and must not be followed.
+        return new TokenResult($token, Config::FORM_URL, $body, $getMethod);
     }
 
     /**
