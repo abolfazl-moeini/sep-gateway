@@ -9,11 +9,11 @@ use WPDev\SepGateway\Gateway;
 use WPDev\SepGateway\RedirectForm;
 
 // Edit these values, upload this file, then open it in a browser.
-$terminalId = '10000000';
+$terminalId = '15600770';
 $amountIrr = 12000;
 $resNum = '1001';
 $cellNumber = '09121234567';
-$callbackUrl = 'https://example.com/playground.php';
+$callbackUrl = 'https://admin.tavangary.com/pay/back/saman';
 
 PHP_SAPI === 'cli' && exit("Open playground.php in a browser.\n");
 
